@@ -1,0 +1,38 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: weather-ui
+spec:
+  selector:
+    app: weather-ui
+  ports:
+    - port: 8501
+      targetPort: 8501
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: weather-ui
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: weather-ui
+  template:
+    metadata:
+      labels:
+        app: weather-ui
+    spec:
+      containers:
+        - name: weather-ui
+          image: your-registry/weather-ui:latest
+          ports:
+            - containerPort: 8501
+          env:
+            - name: MONGO_URI
+              value: "mongodb://mongo:27017"
+            - name: MONGO_DB
+              value: "weather"
+            - name: MONGO_COLLECTION
+              value: "observations"

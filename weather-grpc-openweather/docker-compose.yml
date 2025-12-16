@@ -1,0 +1,43 @@
+services:
+  mongo:
+    image: public.ecr.aws/docker/library/mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  weather-grpc:
+    build:
+      context: .
+      dockerfile: weather_service/Dockerfile
+    environment:
+      OPENWEATHER_API_KEY: ${OPENWEATHER_API_KEY}
+      GRPC_API_KEY: ${GRPC_API_KEY}
+      GRPC_HOST: 0.0.0.0
+      GRPC_PORT: 50052
+      MONGO_URI: mongodb://mongo:27017
+      MONGO_DB: weather
+      MONGO_COLLECTION: observations
+      PYTHONPATH: /app
+    ports:
+      - "50052:50052"
+    depends_on:
+      - mongo
+    volumes:
+      - ./client.py:/app/client.py:ro
+
+  ui:
+    build:
+      context: .
+      dockerfile: ui/Dockerfile
+    environment:
+      MONGO_URI: mongodb://mongo:27017
+      MONGO_DB: weather
+      MONGO_COLLECTION: observations
+    ports:
+      - "8501:8501"
+    depends_on:
+      - mongo
+
+volumes:
+  mongo_data:

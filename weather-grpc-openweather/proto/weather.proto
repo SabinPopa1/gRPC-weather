@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package weather.v1;
+
+service WeatherService {
+  rpc GetWeather(GetWeatherRequest) returns (GetWeatherResponse);
+}
+
+message GetWeatherRequest {
+  string city = 1;
+}
+
+message GetWeatherResponse {
+  string city = 1;
+  double temperature_c = 2;
+  int32 humidity_percent = 3;
+  string description = 4;
+  double wind_speed_mps = 5;
+  string fetched_at_iso = 6;
+  string source = 7;
+}

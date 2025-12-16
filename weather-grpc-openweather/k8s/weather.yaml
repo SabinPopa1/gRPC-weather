@@ -1,0 +1,52 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: weather-grpc
+spec:
+  selector:
+    app: weather-grpc
+  ports:
+    - name: grpc
+      port: 50052
+      targetPort: 50052
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: weather-grpc
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: weather-grpc
+  template:
+    metadata:
+      labels:
+        app: weather-grpc
+    spec:
+      containers:
+        - name: weather-grpc
+          image: your-registry/weather-grpc:latest
+          ports:
+            - containerPort: 50052
+          env:
+            - name: OPENWEATHER_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: weather-secrets
+                  key: OPENWEATHER_API_KEY
+            - name: GRPC_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: weather-secrets
+                  key: GRPC_API_KEY
+            - name: GRPC_HOST
+              value: "0.0.0.0"
+            - name: GRPC_PORT
+              value: "50052"
+            - name: MONGO_URI
+              value: "mongodb://mongo:27017"
+            - name: MONGO_DB
+              value: "weather"
+            - name: MONGO_COLLECTION
+              value: "observations"
